@@ -90,10 +90,10 @@ Essentially, for one person or side to win or gain something, another person or 
 \centering
 \begin{tikzpicture}
     % Generator/Counterfeiter
-    \node[draw, rounded corners, fill=blue!10] (gen) at (0,3) {Generator\\(Counterfeiter)};
+    \node[draw, rounded corners, fill=blue!10, align=center] (gen) at (0,3) {Generator\\(Counterfeiter)};
     
     % Discriminator/Police
-    \node[draw, rounded corners, fill=red!10] (disc) at (0,0) {Discriminator\\(Police)};
+    \node[draw, rounded corners, fill=red!10, align=center] (disc) at (0,0) {Discriminator\\(Police)};
     
     % Arrows
     \draw[->, thick] (gen) -- node[right] {Fake samples} (disc);
@@ -131,7 +131,7 @@ Essentially, for one person or side to win or gain something, another person or 
     \node[draw, rounded corners, fill=red!10, below=1.25 cm of gen] (disc) {Discriminator $D(x)$};
     
     % Output
-    \node[right=of disc] (output) {Probability of \\Real/Fake};
+    \node[right=of disc, align=center] (output) {Probability of \\Real/Fake};
     
     % Arrows
     \draw[->, thick] (noise) -- (gen);
@@ -841,17 +841,17 @@ Adversarial loss is like a game between two AI models: one that creates somethin
 \begin{algorithm}[H]
 \caption{Standard GAN Training Procedure}
 \begin{algorithmic}[1]
-\For{number of training iterations}
-    \State Sample minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$ \newline
+\FOR{number of training iterations}
+    \STATE Sample minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$ \newline
     
-    \State Sample minibatch of $m$ examples $\{x^{(1)}, \ldots, x^{(m)}\}$ from data distribution $p_{\text{data}}(x)$ \newline
-    \State Update the discriminator by gradient ascent:  \newline
-    \State $\nabla_{\theta_d} \frac{1}{m}\sum_{i=1}^{m} \left[ \log D(x^{(i)}) + \log(1-D(G(z^{(i)}))) \right]$  \newline
-    \State Sample another minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$  \newline
-    \State Update the generator by gradient descent:  \newline
-    \State $\nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} \log(1-D(G(z^{(i)})))$ \textit{// Original formulation}  \newline
-    \State \textbf{or} $\nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} -\log(D(G(z^{(i)})))$ \textit{// Non-saturating loss  \newline }
-\EndFor
+    \STATE Sample minibatch of $m$ examples $\{x^{(1)}, \ldots, x^{(m)}\}$ from data distribution $p_{\text{data}}(x)$ \newline
+    \STATE Update the discriminator by gradient ascent:  \newline
+    \STATE $\nabla_{\theta_d} \frac{1}{m}\sum_{i=1}^{m} \left[ \log D(x^{(i)}) + \log(1-D(G(z^{(i)}))) \right]$  \newline
+    \STATE Sample another minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$  \newline
+    \STATE Update the generator by gradient descent:  \newline
+    \STATE $\nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} \log(1-D(G(z^{(i)})))$ \textit{// Original formulation}  \newline
+    \STATE \textbf{or} $\nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} -\log(D(G(z^{(i)})))$ \textit{// Non-saturating loss  \newline }
+\ENDFOR
 \end{algorithmic}
 \end{algorithm}
 
@@ -1221,7 +1221,7 @@ L_G = -\mathbb{E}_z[\log D(G(z))] \quad (\text{Minimize this})
 % Random noise and condition
 \node (noise) at (-3,0) {Noise $z$};
 \node (cond1) at (-3,-1) {Condition $y$};
-text
+
 % Generator
 \node[draw, rounded corners, fill=blue!10] (gen) at (0,0) {Generator};
 
@@ -1275,7 +1275,7 @@ text
 \begin{tikzpicture}
 % Input image
 \node (input) at (-4,0) {Input Image};
-text
+
 % Generator
 \node[draw, rounded corners, fill=blue!10] (gen) at (0,0) {Generator (U-Net)};
 
@@ -1360,7 +1360,7 @@ Pix2Pix requires paired training data but often produces more precise results
 \begin{tikzpicture}
 % Input
 \node (input) at (-4,0) {Input $x$};
-text
+
 % Encoder
 \node[draw, rounded corners, fill=green!10] (enc) at (-2,0) {Encoder};
 
@@ -1368,7 +1368,7 @@ text
 \node (z) at (0,0) {Latent $z$};
 
 % Generator/Decoder
-\node[draw, rounded corners, fill=blue!10] (gen) at (4,0) {Generator/\\Decoder};
+\node[draw, rounded corners, fill=blue!10, align=center] (gen) at (4,0) {Generator/\\Decoder};
 
 % Output
 \node (output) at (8,0) {Output $\hat{x}$};
@@ -1440,7 +1440,7 @@ VAE-GANs combine VAE's ability to encode meaningful representations with GAN's a
 \begin{itemize}
 \item Learns bijections between domains without paired data
 \item Cycle consistency prevents mode collapse and maintains structure
-\item Works with diverse domain translations (paintings↔photos, horses↔zebras)
+\item Works with diverse domain translations (paintings$\leftrightarrow$photos, horses$\leftrightarrow$zebras)
 \item Preserves content while changing style/domain-specific attributes
 \end{itemize}
 \end{itemize}
@@ -1453,7 +1453,7 @@ VAE-GANs combine VAE's ability to encode meaningful representations with GAN's a
 % Domain X and Y
 \node (x) at (-4,0) {Domain X};
 \node (y) at (4,0) {Domain Y};
-text
+
 % Generators
 \node[draw, rounded corners, fill=blue!10] (g) at (0,1) {Generator G};
 \node[draw, rounded corners, fill=blue!10] (f) at (0,-1) {Generator F};
@@ -1491,9 +1491,9 @@ text
 \column{0.5\textwidth}
 \textbf{Image Translation Applications}
 \begin{itemize}
-\item Style transfer (photo↔painting, e.g., Monet, Van Gogh)
-\item Season transfer (summer↔winter)
-\item Object transfiguration (horse↔zebra, apple↔orange)
+\item Style transfer (photo$\leftrightarrow$painting, e.g., Monet, Van Gogh)
+\item Season transfer (summer$\leftrightarrow$winter)
+\item Object transfiguration (horse$\leftrightarrow$zebra, apple$\leftrightarrow$orange)
 \item Photo enhancement (smartphone photos→DSLR quality)
 \end{itemize}
 \textbf{Content Creation}
