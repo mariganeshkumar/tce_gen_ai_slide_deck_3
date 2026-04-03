@@ -1,0 +1,1530 @@
+\documentclass[5pt,aspectratio=169]{beamer}
+\usetheme{metropolis}
+\usepackage{tikz}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows,shapes,positioning,fit,bayesnet,calc,decorations.pathreplacing,backgrounds}
+
+
+
+
+% Theme settings
+%\usetheme{Madrid}
+%\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+%\setbeamertemplate{footline}[frame number]
+
+% Title information
+\title{Generative Adversarial Networks: Theory and Applications}
+\author{Mari Ganesh Kumar}
+\date{\today}
+
+\AtBeginSection[]{
+  \begin{frame}
+    \vfill
+    \centering
+    \begin{beamercolorbox}[sep=8pt,center]{title}
+      \usebeamerfont{title}\insertsectionhead\par%
+    \end{beamercolorbox}
+    \vfill
+  \end{frame}
+}
+
+\begin{document}
+
+% Title slide
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% Table of contents
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+\section{Introduction to GANs}
+
+\begin{frame}{What are Generative Adversarial Networks?}
+\begin{itemize}
+    \item \textbf{Generative models} that learn to create data similar to their training data
+    \item Introduced by Ian Goodfellow and colleagues in 2014
+    \item Based on a novel adversarial training framework
+    \item Consist of two neural networks competing against each other:
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+
+\begin{center}
+\begin{tikzpicture}
+    \draw[rounded corners, fill=blue!10] (0,0) rectangle ++(3,1.5);
+    \node at (1.5,0.75) {Generator};
+    
+    \draw[rounded corners, fill=red!10] (5,0) rectangle ++(3,1.5);
+    \node at (6.5,0.75) {Discriminator};
+    
+    \draw[->, thick] (3,0.75) -- (5,0.75);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item The networks are trained simultaneously in a \textbf{zero-sum game}
+    \item Goal: Generator creates data indistinguishable from real data
+\end{itemize}
+\textbf{zero-sum game}
+A zero-sum game is a situation where the total gains and losses among participants always add up to zero.
+Essentially, for one person or side to win or gain something, another person or side must lose an equivalent amount.
+\end{frame}
+
+
+
+
+% Slide 4
+\begin{frame}{The GAN Analogy: Counterfeiter and Police}
+\begin{columns}
+\column{0.5\textwidth}
+\centering
+\begin{tikzpicture}
+    % Generator/Counterfeiter
+    \node[draw, rounded corners, fill=blue!10] (gen) at (0,3) {Generator\\(Counterfeiter)};
+    
+    % Discriminator/Police
+    \node[draw, rounded corners, fill=red!10] (disc) at (0,0) {Discriminator\\(Police)};
+    
+    % Arrows
+    \draw[->, thick] (gen) -- node[right] {Fake samples} (disc);
+    \draw[->, thick, dashed] (disc) -- node[left] {Feedback} (gen);
+\end{tikzpicture}
+
+\column{0.5\textwidth}
+\begin{itemize}
+    \item \textbf{Generator} = Counterfeiter trying to produce realistic fake currency
+    \item \textbf{Discriminator} = Police officer learning to detect counterfeit currency
+    \item The counterfeiter improves based on feedback
+    \item The police officer improves detection skills
+    \item Equilibrium: Counterfeiter produces perfect fakes
+\end{itemize}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{GAN Framework}
+\begin{center}
+\begin{tikzpicture}[scale=0.2]
+    % Random noise
+    \node (noise) at (0,0) {Random Noise $z$};
+    
+    % Generator
+    \node[draw, rounded corners, fill=blue!10, right=of noise] (gen) {Generator $G(z)$};
+    
+    % Fake images
+    \node[right=of gen] (fake) {Fake Images};
+    
+    % Real images
+    \node[below=2.5cm of gen] (real) {Real Images};
+    
+    % Discriminator
+    \node[draw, rounded corners, fill=red!10, below=1.25 cm of gen] (disc) {Discriminator $D(x)$};
+    
+    % Output
+    \node[right=of disc] (output) {Probability of \\Real/Fake};
+    
+    % Arrows
+    \draw[->, thick] (noise) -- (gen);
+    \draw[->, thick] (gen) -- (fake);
+    \draw[->, thick] (fake) -- (disc);
+    \draw[->, thick] (real) -- (disc);
+    \draw[->, thick] (disc) -- (output);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Generator} transforms random noise into synthetic data samples
+    \item \textbf{Discriminator} evaluates samples (real or generated)
+    \item Training is a \textbf{minimax game} between the networks
+    \item As training progresses, both networks improve at their tasks
+\end{itemize}
+\end{frame}
+
+
+% Slide 6
+\begin{frame}{Mathematical Formulation of GANs}
+\begin{itemize}
+    \item GAN training is formulated as a minimax game:
+\end{itemize}
+
+\begin{equation}
+\min_G \max_D V(D,G) = \mathbb{E}_{x \sim p_{\text{data}}(x)}[\log D(x)] + \mathbb{E}_{z \sim p_z(z)}[\log(1 - D(G(z)))]
+\end{equation}
+
+\begin{itemize}
+    \item $G$: Generator network
+    \item $D$: Discriminator network
+    \item $z$: Random noise vector (input to generator)
+    \item $p_{\text{data}}$: Distribution of real data
+    \item $p_z$: Prior distribution of noise (typically uniform or normal)
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+    \draw[<->, thick] (0,0) -- (2,0) node[midway, below] {Compete};
+    \node[above] at (0,0) {Discriminator};
+    \node[above] at (2,0) {Generator};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Real-World Applications of GANs}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Image Generation}
+\begin{itemize}
+    \item Photorealistic face generation
+    \item Scene generation
+    \item High-resolution image synthesis
+\end{itemize}
+
+\textbf{Image-to-Image Translation}
+\begin{itemize}
+    \item Style transfer
+    \item Colorization
+    \item Sketch to photo
+\end{itemize}
+
+\textbf{Video Generation}
+\begin{itemize}
+    \item Movement prediction
+    \item Video frame interpolation
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Drug Discovery}
+\begin{itemize}
+    \item Novel molecule generation
+    \item Protein structure prediction
+\end{itemize}
+
+\textbf{Data Augmentation}
+\begin{itemize}
+    \item Synthetic training data
+    \item Minority class augmentation
+\end{itemize}
+
+\textbf{Other Applications}
+\begin{itemize}
+    \item Text-to-image synthesis
+    \item 3D object generation
+    \item Speech synthesis
+    \item Art creation
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{VAE vs GAN: Conceptual Comparison}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Variational Autoencoder (VAE)}
+\begin{center}
+\begin{tikzpicture}[node distance=1cm]
+    \node (input) at (0,0) {Input $x$};
+    \node[draw, rounded corners, fill=green!10, right=of input] (enc) {Encoder};
+    \node[right=of enc] (latent) {Latent $z$};
+    \node[draw, rounded corners, fill=blue!10, below=of enc] (dec) {Decoder};
+    \node[right=of dec] (output) {Output $\hat{x}$};
+    
+    \draw[->, thick] (input) -- (enc);
+    \draw[->, thick] (enc) -- (latent);
+    \draw[->, thick] (latent) -- (dec);
+    \draw[->, thick] (dec) -- (output);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+    \item Explicitly models probability distribution
+    \item Uses encoding-decoding approach
+    \item Trained using reconstruction loss + KL divergence
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Generative Adversarial Network (GAN)}
+\begin{center}
+\begin{tikzpicture}[node distance=1cm]
+    \node (noise) at (0,0) {Noise $z$};
+    \node[draw, rounded corners, fill=blue!10, right=of noise] (gen) {Generator};
+    \node[right=of gen] (fake) {Fake $\hat{x}$};
+    \node[draw, rounded corners, fill=red!10, below=of gen] (disc) {Discriminator};
+    
+    \draw[->, thick] (noise) -- (gen);
+    \draw[->, thick] (gen) -- (fake);
+    \draw[->, thick] (fake) -- (disc);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+    \item Implicitly learns distribution through adversarial game
+    \item No explicit density estimation
+    \item Trained using adversarial loss
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+
+Adversarial loss is like a game between two AI models: one that creates something (like fake images) and another that tries to spot if it's fake. The "loss" is the score that tells each model how well or how badly it's doing in this game of trying to fool or detect. They both try to improve by minimizing their own loss, pushing the creator to make better fakes and the detector to become a better
+    
+\end{frame}
+
+\begin{frame}{VAE vs GAN: Output Quality Comparison}
+
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{VAE Characteristics:}
+\begin{itemize}
+    \item Stable training process
+    \item Less mode collapse
+    \item Smoother latent space
+    \item Direct latent space encoding
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{GAN Characteristics:}
+\begin{itemize}
+    \item Training can be unstable
+    \item Potential mode collapse
+    \item Sharper, more realistic outputs
+    \item No direct encoding to latent space
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\section{GAN Generator and Discriminator}
+
+\begin{frame}{Deep Dive into GAN Architectures}
+\begin{center}
+{\Large Exploring Generator and Discriminator Network Structures}
+\end{center}
+
+\begin{itemize}
+    \item Architecture design is critical for GAN success
+    \item Different applications require different designs
+    \item Architectural choices impact:
+    \begin{itemize}
+        \item Training stability
+        \item Output quality
+        \item Mode coverage
+        \item Learning speed
+    \end{itemize}
+    \item We'll explore both networks in depth
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+    \draw[rounded corners, fill=blue!10] (0,0) rectangle ++(2,1);
+    \node at (1,0.5) {Generator};
+    
+    \draw[rounded corners, fill=red!10] (3,0) rectangle ++(2,1);
+    \node at (4,0.5) {Discriminator};
+    
+    \draw[<->, thick] (2,0.5) -- (3,0.5);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Generator Network: Conceptual Overview}
+\begin{center}
+\begin{tikzpicture}[node distance=1cm]
+    % Random noise
+    \node (noise) at (0,0) {Random Noise $z \sim \mathcal{N}(0,1)$};
+    
+    % Hidden layers
+    \node[draw, rounded corners, fill=blue!10, right=of noise] (h1) {Hidden Layer 1};
+    \node[draw, rounded corners, fill=blue!10, right=of h1] (h2) {Hidden Layer 2};
+    \node[draw, rounded corners, fill=blue!10, below=of h1] (h3) {Hidden Layer 3};
+    
+    % Output
+    \node[right=of h3] (output) {Generated Data $G(z)$};
+    
+    % Arrows
+    \draw[->, thick] (noise) -- (h1);
+    \draw[->, thick] (h1) -- (h2);
+    \draw[->, thick] (h2) -- (h3);
+    \draw[->, thick] (h3) -- (output);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Purpose}: Transform random noise into synthetic data
+    \item \textbf{Input}: Typically 100-dimensional random noise vector
+    \item \textbf{Output}: Data in target domain (images, audio, etc.)
+    \item \textbf{Network Type}: Depends on data domain
+    \begin{itemize}
+        \item Images: CNNs with upsampling (transpose convolutions)
+        \item Sequential data: RNNs, Transformers
+        \item Generic data: MLPs
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+% Insert these slides after the "Generator Network: Conceptual Overview" slide
+
+% Slide 12a (New)
+\begin{frame}{Generator Architecture: Data Modality Matters!}
+\begin{itemize}
+    \item The generator's architecture must match the structure of the target data.
+    \item We'll contrast two common modalities:
+\end{itemize}
+
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Image Data (Spatial)}
+\begin{itemize}
+    \item Grid-like structure
+    \item Spatial correlations
+    \item Typically fixed size
+    \item Goal: Generate realistic pixel patterns
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[scale=0.5]
+    \draw[fill=blue!10] (0,0) rectangle ++(2,2);
+    \node at (1,1) {Image};
+    \draw (0,0) grid (2,2);
+\end{tikzpicture}
+\end{center}
+
+\column{0.5\textwidth}
+\textbf{Sequential Data (Temporal)}
+\begin{itemize}
+    \item Ordered structure
+    \item Temporal dependencies
+    \item Often variable length
+    \item Goal: Generate coherent sequences (text, audio, time series)
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[scale=0.5]
+    \foreach \x in {0,1,2,3} {
+        \draw[fill=red!10] (\x,0) rectangle ++(0.8,0.8);
+    }
+    \draw[->, thick] (-0.5,0.4) -- (4.5,0.4);
+    \node at (2,1.2) {Sequence};
+\end{tikzpicture}
+\end{center}
+\end{columns}
+
+\begin{itemize}
+    \item This leads to fundamentally different network designs.
+\end{itemize}
+\end{frame}
+
+% Slide 12b (New - Focus on Images, builds on existing content)
+\begin{frame}{Generator for Image Data: Spatial Upsampling}
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+    % Random noise
+    \node (noise) at (0,0) {$z$};
+    
+    % Reshape/FC
+    \node[draw, rounded corners, fill=blue!10, right=of noise] (fc) {FC/Reshape};
+    \node[below=0.1cm of fc, font=\tiny] {$4 \times 4 \times C_1$};
+    
+    % Upsample 1
+    \node[draw, rounded corners, fill=blue!10, right=of fc] (up1) {Upsample/DeConv};
+    \node[below=0.1cm of up1, font=\tiny] {$8 \times 8 \times C_2$};
+    
+    % Upsample 2
+    \node[draw, rounded corners, fill=blue!10, right=of up1] (up2) {Upsample/DeConv};
+    \node[below=0.1cm of up2, font=\tiny] {$16 \times 16 \times C_3$};
+    
+    % Upsample N
+    \node[draw, rounded corners, fill=blue!10, below=of up1] (upN) {... Upsample ...};
+    \node[below=0.1cm of upN, font=\tiny] {$H \times W \times C_{out}$};
+    
+    % Output Image
+    \node[right=0.8cm of upN] (img) {Image $G(z)$};
+    
+    % Arrows
+    \draw[->, thick] (noise) -- (fc);
+    \draw[->, thick] (fc) -- (up1);
+    \draw[->, thick] (up1) -- (up2);
+    \draw[->, thick] (up2) -- (upN);
+    \draw[->, thick] (upN) -- (img);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+    \item \textbf{Core Idea}: Gradually increase spatial resolution while decreasing channel depth.
+    \item \textbf{Key Operations}:
+    \begin{itemize}
+        \item \textbf{Transposed Convolutions} (Deconvolutions): Learnable upsampling.
+        \item \textbf{Upsampling + Convolution}: Simpler upsampling (e.g., nearest neighbor) followed by standard convolution. Often preferred to avoid checkerboard artifacts.
+        \item \textbf{Pixel Shuffle}: Rearranges elements from channel dimension into spatial dimensions.
+    \end{itemize}
+    \item \textbf{Other Components}: Batch Normalization (or variants), ReLU/LeakyReLU activations
+    \item Focuses on learning spatial hierarchies and local patterns.
+\end{itemize}
+\end{frame}
+
+% Slide 12c (New - Focus on Sequences)
+\begin{frame}{Generator for Sequential Data: Temporal Dependencies}
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+    % Random noise
+    \node (noise) at (0,0) {$z$};
+    
+    % Initial State (Optional)
+    \node[draw, circle, fill=blue!10, right=of noise] (h0) {$h_0$};
+    
+    % RNN Cells (Unrolled)
+    \node[draw, rounded corners, fill=red!10, right=of h0] (rnn1) {RNN Cell};
+    \node[draw, rounded corners, fill=red!10, right=of rnn1] (rnn2) {RNN Cell};
+    \node[right=of rnn2] (dots) {...};
+    \node[draw, rounded corners, fill=red!10, right=of dots] (rnnN) {RNN Cell};
+    
+    % Outputs
+    \node[below=of rnn1] (x1) {$x_1$};
+    \node[below=of rnn2] (x2) {$x_2$};
+    \node[below=of rnnN] (xN) {$x_N$};
+    
+    % Arrows
+    \draw[->, thick] (noise) -- (h0); % z might influence initial state
+    \draw[->, thick] (h0) -- (rnn1);
+    \draw[->, thick] (rnn1) -- node[above, font=\tiny] {$h_1$} (rnn2);
+    \draw[->, thick] (rnn2) -- node[above, font=\tiny] {$h_2$} (dots);
+    \draw[->, thick] (dots) -- (rnnN);
+    
+    \draw[->, thick] (rnn1) -- (x1);
+    \draw[->, thick] (rnn2) -- (x2);
+    \draw[->, thick] (rnnN) -- (xN);
+    
+    % Optional feedback loop (for autoregressive generation)
+    \draw[->, thick, dashed] (x1) -- ++(0,-0.5) -| (rnn2);
+    \draw[->, thick, dashed] (x2) -- ++(0,-0.5) -| (dots); 
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Core Idea}: Generate sequence elements one step at a time, maintaining an internal state that captures history.
+    \item \textbf{Key Architectures}:
+    \begin{itemize}
+        \item \textbf{Recurrent Neural Networks (RNNs)}: LSTMs, GRUs process sequence step-by-step using hidden states. Good for capturing local dependencies.
+        \item \textbf{Transformers}: Use self-attention mechanisms to model long-range dependencies more effectively, often allowing parallel generation.
+    \end{itemize}
+    \item Focuses on learning temporal patterns and context.
+\end{itemize}
+\end{frame}
+
+% Slide 12d (New - Summary Comparison)
+\begin{frame}{Generator Architectures: Image vs. Sequential Summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Feature} & \textbf{Image Generator (CNN-based)} & \textbf{Sequential Generator (RNN/Transformer)} \\
+\midrule
+\textbf{Data Type} & Pixel grids (Spatial) & Ordered sequences (Temporal) \\
+\textbf{Dependencies} & Local spatial patterns, global structure & Temporal context, long/short-range order \\
+\textbf{Core Operation} & Upsampling (Transposed Conv, etc.) & Recurrence / Self-Attention \\
+\textbf{Information Flow} & Expanding spatial dimensions & Propagating state through time steps \\
+\textbf{Typical Units} & Conv layers, BatchNorm, ReLU & LSTM/GRU cells, Attention layers \\
+\textbf{Output Generation} & Full grid generated at once & Step-by-step or parallel chunks \\
+\textbf{Dimensionality} & From low-dim $z$ to high-dim grid & From low-dim $z$ to variable length sequence \\
+\bottomrule
+\end{tabular}
+}
+
+
+
+\vspace{1em}
+
+\begin{itemize}
+    \item While both map noise $z$ to data, the internal mechanisms are tailored to the data's inherent structure.
+    \item Hybrid approaches exist for video (spatial + temporal).
+    \item The Discriminator architecture also mirrors these differences (CNNs for images, RNNs/Transformers for sequences).
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Discriminator Network: Conceptual Overview}
+\begin{center}
+\begin{tikzpicture}[node distance=1cm]
+    % Input
+    \node (input) at (0,0) {Real/Fake Data $x$};
+    
+    % Hidden layers
+    \node[draw, rounded corners, fill=red!10, right=of input] (h1) {Hidden Layer 1};
+    \node[draw, rounded corners, fill=red!10, right=of h1] (h2) {Hidden Layer 2};
+    \node[draw, rounded corners, fill=red!10, below=of h1] (h3) {Hidden Layer 3};
+    
+    % Output
+    \node[right=of h3] (output) {$D(x) \in [0,1]$};
+    
+    % Arrows
+    \draw[->, thick] (input) -- (h1);
+    \draw[->, thick] (h1) -- (h2);
+    \draw[->, thick] (h2) -- (h3);
+    \draw[->, thick] (h3) -- (output);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Purpose}: Distinguish real from generated data
+    \item \textbf{Input}: Data samples (either real or generated)
+    \item \textbf{Output}: Probability that input is from real data distribution
+    \item \textbf{Network Type}: Mirror of generator (usually)
+    \begin{itemize}
+        \item Images: CNNs with downsampling (strided convolutions)
+        \item Sequential data: RNNs, Transformers
+        \item Generic data: MLPs
+    \end{itemize}
+    \item \textbf{Architecture}: Generally a classification network
+\end{itemize}
+\end{frame}
+
+
+
+
+
+
+\section{GAN loss functions and training}
+
+\begin{frame}{Training Dynamics in GANs}
+\begin{center}
+{\Large Understanding Adversarial Training and Equilibrium}
+\end{center}
+
+\begin{itemize}
+    \item GANs follow a fundamentally different training paradigm
+    \item Minimax objective creates a two-player zero-sum game
+    \item Balancing generator and discriminator is crucial
+    \item Many challenges unique to adversarial training
+\end{itemize}
+
+\begin{center}
+\resizebox{0.8\textwidth}{!}{%
+\begin{tikzpicture}
+    % Training path
+    \draw[thick, ->] (0,0) -- (8,0) node[right] {Training Progress};
+    \draw[thick, ->] (0,0) -- (0,4) node[above] {Quality};
+    
+    % Generator path
+    \draw[blue, thick] (0,0.5) .. controls (2,1) and (4,2) .. (8,3);
+    \node[blue, right] at (8,3) {Generator};
+    
+    % Discriminator path
+    \draw[red, thick] (0,0.5) .. controls (2,1.5) and (4,2.5) .. (8,2);
+    \node[red, right] at (8,2) {Discriminator};
+    
+    % Optimal point
+    \draw[dashed] (8,2.5) -- (0,2.5) node[left] {Equilibrium};
+\end{tikzpicture}
+}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{GAN Training Process}
+\begin{center}
+\resizebox{0.8\textwidth}{!}{%
+\begin{tikzpicture}
+    % Step 1
+    \node[draw, rounded corners] (step1) at (0,0) {Step 1: Train Discriminator};
+    \node[below=0.3cm of step1, align=left] (desc1) {- Freeze Generator\\- Train Discriminator on real \& fake examples\\- Maximize D's accuracy};
+    
+    % Step 2
+    \node[draw, rounded corners, right=2cm of step1] (step2) {Step 2: Train Generator};
+    \node[below=0.3cm of step2, align=left] (desc2) {- Freeze Discriminator\\- Train Generator to fool D\\- Minimize D's accuracy on G's outputs};
+    
+    % Step 3
+    \node[draw, rounded corners, below=2cm of step1] (step3) {Step 3: Iterate};
+    \node[below=0.3cm of step3, align=left] (desc3) {- Alternate between Step 1 \& 2\\- Continue until convergence or\\satisfactory results};
+    
+    % Arrows
+    \draw[->, thick] (step1) -- (step2);
+    \draw[->, thick] (step2) -- (step3);
+    \draw[->, thick, dashed] (step3) -- ++(-4,0) |- (step1);
+\end{tikzpicture}
+}
+\end{center}
+
+\begin{itemize}
+    \item Training procedure alternates between training D and G
+    \item Each network improves at its task
+    \item Eventually reaches Nash equilibrium (theoretically)
+    \item In practice, finding equilibrium is challenging
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Balancing Generator and Discriminator}
+\begin{center}
+\begin{tikzpicture}
+    % Balance scale
+    \draw (0,0) -- (6,0);
+    \draw (3,0) -- (3,2);
+    
+    % Generator side
+    \draw[fill=blue!10, rounded corners] (1,-1) rectangle ++(1.5,1);
+    \node at (1.75,-0.5) {Generator};
+    
+    % Discriminator side
+    \draw[fill=red!10, rounded corners] (3.5,-1) rectangle ++(1.5,1);
+    \node at (4.25,-0.5) {Discriminator};
+    
+    % Tipping states
+    \draw[dashed, ->] (3,2) -- (2,1);
+    \draw[dashed, ->] (3,2) -- (4,1);
+    
+    \node at (1.5,1.5) {D too weak};
+    \node at (4.5,1.5) {G too weak};
+    
+    \node at (3,-1.5) {\textbf{Need for Balance}};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item The relative strength of G and D is critical:
+    \begin{itemize}
+        \item \textbf{Too strong D}: Generator receives minimal gradient, learns slowly
+        \item \textbf{Too strong G}: Discriminator fails to provide meaningful feedback
+    \end{itemize}
+    \item \textbf{Balancing techniques}:
+    \begin{itemize}
+        \item Different update frequencies (e.g., update D more often)
+        \item Different learning rates (Two Time-Scale Update Rule)
+        \item Architectural balancing (capacity adjustment)
+        \item Label smoothing (make D's task harder)
+        \item Noise addition to D's inputs
+    \end{itemize}
+    \item Finding the right balance is often the key to successful training
+\end{itemize}
+\end{frame}
+
+% Insert these slides after "The GAN Objective Function" slide
+
+% Slide 27a (New - Discriminator Loss)
+\begin{frame}{Discriminator Loss}
+\begin{itemize}
+    \item \textbf{Goal}: Maximize the probability of correctly classifying real and fake samples.
+    \item It's trying to be a good classifier.
+    \item \textbf{Objective}: Maximize $V(D, G)$
+\end{itemize}
+\begin{equation}
+\max_D V(D,G) = \underbrace{\mathbb{E}_{x \sim p_{\text{data}}(x)}[\log D(x)]}_{\text{Term 1: Correctly classify real data}} + \underbrace{\mathbb{E}_{z \sim p_z(z)}[\log(1 - D(G(z)))]}_{\text{Term 2: Correctly classify fake data}}
+\end{equation}
+
+\begin{itemize}
+    \item This is equivalent to minimizing the standard Binary Cross-Entropy loss for a classifier with labels: Real=1, Fake=0.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+
+
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Term 1: Real Data $\log D(x)$}
+\begin{itemize}
+    \item $x$: Sample from real data distribution.
+    \item $D(x)$: Discriminator's estimated probability that $x$ is real.
+    \item Maximize $\log D(x)$ $\equiv$ Make $D(x)$ approach 1.
+    \item Goal: Assign high probability to real samples.
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{Term 2: Fake Data $\log(1 - D(G(z)))$}
+\begin{itemize}
+    \item $z$: Random noise vector.
+    \item $G(z)$: Fake sample generated by Generator.
+    \item $D(G(z))$: Discriminator's estimated probability that $G(z)$ is real.
+    \item Maximize $\log(1 - D(G(z)))$ $\equiv$ Make $D(G(z))$ approach 0.
+    \item Goal: Assign low probability to fake samples.
+\end{itemize}
+
+\end{columns}
+    
+\end{frame}
+
+\begin{frame}
+
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Term 1: Real Data $\log D(x)$}
+\begin{center}
+\begin{tikzpicture}
+    \node[draw, rounded corners, fill=green!10] (real) {Real Sample $x$};
+    \node[draw, rounded corners, fill=red!10, below=of real] (disc) {Discriminator $D$};
+    \node[below=of disc] (out) {$D(x) \to 1$};
+    \draw[->] (real) -- (disc);
+    \draw[->] (disc) -- (out);
+\end{tikzpicture}
+\end{center}
+
+\column{0.5\textwidth}
+\textbf{Term 2: Fake Data $\log(1 - D(G(z)))$}
+\begin{center}
+\begin{tikzpicture}
+    \node[draw, rounded corners, fill=blue!10] (fake) {Fake Sample $G(z)$};
+    \node[draw, rounded corners, fill=red!10, below=of fake] (disc) {Discriminator $D$};
+    \node[below=of disc] (out) {$D(G(z)) \to 0$};
+    \draw[->] (fake) -- (disc);
+    \draw[->] (disc) -- (out);
+\end{tikzpicture}
+\end{center}
+\end{columns}
+    
+\end{frame}
+
+% Slide 27b (New - Generator Loss)
+\begin{frame}{Understanding the Generator Loss}
+\begin{itemize}
+    \item \textbf{Goal}: Generate samples that the Discriminator classifies as real.
+    \item It's trying to fool the Discriminator.
+    \item \textbf{Original Objective}: Minimize $V(D, G)$ w.r.t. $G$
+\end{itemize}
+\begin{equation}
+\min_G L_{G_{\text{original}}} = \mathbb{E}_{z \sim p_z(z)}[\underbrace{\log(1 - D(G(z)))}_{\text{Make D output 1 for fake}}]
+\end{equation}
+\begin{itemize}
+    \item \textbf{Correction}: $G$ wants to make $D(G(z))$ approach 1 (fool D). Minimizing $\log(1 - D(G(z)))$ achieves this.
+\end{itemize}
+
+\end{frame}
+
+
+
+\begin{frame}{The GAN Objective Function}
+\begin{itemize}
+    \item Original GAN formulation (minimax objective):
+\end{itemize}
+
+\begin{equation}
+\min_G \max_D V(D,G) = \mathbb{E}_{x \sim p_{\text{data}}(x)}[\log D(x)] + \mathbb{E}_{z \sim p_z(z)}[\log(1 - D(G(z)))]
+\end{equation}
+
+\begin{itemize}
+    \item Discriminator maximizes:
+\end{itemize}
+
+\begin{equation}
+\max_D V(D,G) = \mathbb{E}_{x \sim p_{\text{data}}(x)}[\log D(x)] + \mathbb{E}_{z \sim p_z(z)}[\log(1 - D(G(z)))]
+\end{equation}
+
+\begin{itemize}
+    \item Generator minimizes:
+\end{itemize}
+
+\begin{equation}
+\min_G V(D,G) = \mathbb{E}_{z \sim p_z(z)}[\log(1 - D(G(z)))]
+\end{equation}
+
+\begin{itemize}
+    \item In practice, to avoid vanishing gradients early in training, we often use:
+\end{itemize}
+
+\begin{equation}
+\max_G \mathbb{E}_{z \sim p_z(z)}[\log D(G(z))]
+\end{equation}
+
+\begin{itemize}
+    \item This non-saturating objective provides stronger gradients
+\end{itemize}
+\end{frame}
+
+
+
+
+
+
+
+\begin{frame}{GAN Training Algorithm}
+\begin{algorithm}[H]
+\caption{Standard GAN Training Procedure}
+\begin{algorithmic}[1]
+\For{number of training iterations}
+    \State Sample minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$ \newline
+    
+    \State Sample minibatch of $m$ examples $\{x^{(1)}, \ldots, x^{(m)}\}$ from data distribution $p_{\text{data}}(x)$ \newline
+    \State Update the discriminator by gradient ascent:  \newline
+    \State $\nabla_{\theta_d} \frac{1}{m}\sum_{i=1}^{m} \left[ \log D(x^{(i)}) + \log(1-D(G(z^{(i)}))) \right]$  \newline
+    \State Sample another minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$  \newline
+    \State Update the generator by gradient descent:  \newline
+    \State $\nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} \log(1-D(G(z^{(i)})))$ \textit{// Original formulation}  \newline
+    \State \textbf{or} $\nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} -\log(D(G(z^{(i)})))$ \textit{// Non-saturating loss  \newline }
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\end{frame}
+
+\begin{frame}{GAN Training as a Two-Player Game}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{center}
+\begin{tikzpicture}
+    % Game board
+    \draw[rounded corners, fill=gray!10] (0,0) rectangle ++(3,3);
+    
+    % Generator player
+    \node[draw, circle, fill=blue!20] (gen) at (0.75,0.75) {G};
+    
+    % Discriminator player
+    \node[draw, circle, fill=red!20] (disc) at (2.25,2.25) {D};
+    
+    % Moves
+    \draw[->, blue, thick] (gen) -- ++(0.5,0.5);
+    \draw[->, red, thick] (disc) -- ++(-0.5,-0.5);
+    
+    \node at (1.5,-0.5) {Zero-Sum Game};
+\end{tikzpicture}
+\end{center}
+
+\column{0.5\textwidth}
+\begin{itemize}
+    \item \textbf{Key Characteristics}:
+    \begin{itemize}
+        \item Non-cooperative game
+        \item Zero-sum: One player's gain is another's loss
+        \item Sequential moves in each iteration
+        \item Goal: Find Nash equilibrium
+    \end{itemize}
+    \item \textbf{Game Theory Perspective}:
+    \begin{itemize}
+        \item Players have conflicting objectives
+        \item Each player optimizes strategy assuming opponent is optimal
+        \item Equilibrium is not guaranteed with gradient descent
+    \end{itemize}
+\end{itemize}
+\end{columns}
+
+\begin{itemize}
+    \item At theoretical optimum:
+    \begin{itemize}
+        \item Generator produces distribution matching real data
+        \item Discriminator outputs 0.5 everywhere (can't distinguish)
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Nash Equilibrium in GANs}
+\begin{center}
+\begin{tikzpicture}
+    % Loss surface
+    \shade[top color=blue!20, bottom color=blue!5] (0,0) to[out=10, in=180] (4,1.5) to[out=0, in=170] (7,1) to[out=190, in=0] (4,0.5) to[out=180, in=10] (0,0);
+    
+    % Equilibrium point
+    \node[draw, circle, fill=red] (eq) at (4,1) {};
+    \node[below] at (4,0) {Nash Equilibrium};
+    
+    % Generator gradient
+    \draw[->, blue, thick] (2,0.5) -- (3,0.8);
+    \node[blue, above] at (2.5,0.8) {G gradient};
+    
+    % Discriminator gradient
+    \draw[->, red, thick] (6,0.8) -- (5,1.1);
+    \node[red, above] at (5.5,1.1) {D gradient};
+    
+    % Trajectories
+    \draw[dashed, ->] (1,0.3) .. controls (2,0.6) and (3,0.9) .. (eq);
+    \draw[dashed, ->] (7,0.8) .. controls (6,0.9) and (5,1.0) .. (eq);
+    
+    \node at (0.5,2) {Definition: A state where neither player};
+    \node at (0.5,1.7) {can improve by changing strategy unilaterally};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item In theory, GAN training converges to Nash equilibrium
+    \item At equilibrium:
+    \begin{itemize}
+        \item $p_g(x) = p_{\text{data}}(x)$ (Generator matches real data distribution)
+        \item $D^*(x) = \frac{1}{2}$ for all $x$ (Discriminator can't distinguish)
+    \end{itemize}
+    \item Challenges in reaching Nash equilibrium:
+    \begin{itemize}
+        \item Gradient descent not guaranteed to find Nash equilibrium
+        \item Non-convex loss landscapes
+        \item Oscillatory behaviors near equilibrium
+        \item Mode collapse preventing full distribution coverage
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Training Challenges: Non-convergence}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}
+    % Gradient field
+    \draw[->] (0,0) -- (5,0) node[right] {$\theta_G$};
+    \draw[->] (0,0) -- (0,5) node[above] {$\theta_D$};
+    
+    % Gradient vectors
+    \foreach \x in {0.5,1.5,2.5,3.5,4.5} {
+        \foreach \y in {0.5,1.5,2.5,3.5,4.5} {
+            \draw[->, blue, thin] (\x,\y) -- ++({0.3*cos((\x+\y)*70)},{0.3*sin((\x+\y)*70)});
+        }
+    }
+    
+    % Trajectory
+    \draw[red, thick] (1,1) .. controls (2,3) and (3,2) .. (4,4) .. controls (3.5,3) and (2.5,4) .. (2,2) .. controls (3,1) and (4,3) .. (4.5,2.5);
+    
+    % Equilibrium
+    \node[draw, circle, fill=green!20] (eq) at (2.5,2.5) {$\star$};
+    \node[right] at (eq) {Equilibrium};
+    
+    % Trajectory explanation
+    \node[below] at (2.5,0) {Oscillation Around Equilibrium};
+\end{tikzpicture}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+    \begin{itemize}
+    \item GANs often exhibit oscillatory behavior during training
+    \item Gradient descent is not designed to find Nash equilibria
+    \item Rotation component in the vector field leads to cycling
+    \item Solutions to non-convergence issues:
+    \begin{itemize}
+        \item Regularization techniques (gradient penalties)
+        \item Momentum-based optimizers
+        \item Learning rate scheduling
+        \item Averaging of parameters over time
+    \end{itemize}
+\end{itemize}
+\end{column}
+\end{columns}
+
+
+
+\end{frame}
+
+
+% Slide 37
+\begin{frame}{Monitoring Training Progress}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{center}
+\begin{tikzpicture}
+    % Loss graph
+    \draw[->] (0,0) -- (4,0) node[right] {Iterations};
+    \draw[->] (0,0) -- (0,3) node[above] {Loss};
+    
+    % D loss
+    \draw[red, thick] (0,2.5) .. controls (1,1.5) and (2,0.8) .. (4,0.7);
+    \node[red, right] at (4,0.7) {D loss};
+    
+    % G loss
+    \draw[blue, thick] (0,0.5) .. controls (1,1.5) and (2,2) .. (4,1.5);
+    \node[blue, right] at (4,1.5) {G loss};
+    
+    \node at (2,-0.5) {Loss Curves};
+\end{tikzpicture}
+\end{center}
+
+
+
+\column{0.5\textwidth}
+\begin{itemize}
+    \item \textbf{Loss Monitoring}:
+    \begin{itemize}
+        \item D loss should decrease then stabilize
+        \item G loss should decrease gradually
+        \item Oscillations are normal
+        \item Sudden spikes indicate instability
+    \end{itemize}
+\end{itemize}
+
+
+\begin{itemize}
+    \item \textbf{Visual Inspection}:
+    \begin{itemize}
+        \item Regular sample generation
+        \item Check for mode collapse
+        \item Look for artifacts
+        \item Quality improvement over time
+    \end{itemize}
+\end{itemize}
+\end{columns}
+\begin{itemize}
+    \item \textbf{Warning Signs}:
+    \begin{itemize}
+        \item D loss → 0 (perfect discrimination)
+        \item G loss growing or oscillating wildly
+        \item No visual improvement over time
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+
+% Insert these slides after the "Loss Functions and Their Dynamics" slide (Slide 35)
+
+% Slide 35a (New - Original GAN Loss Explained)
+\begin{frame}{Deconstructing: Original GAN Loss (Minimax)}
+\textbf{Discriminator Loss}
+\begin{equation}
+L_D = -\mathbb{E}_x[\log D(x)] -\mathbb{E}_z[\log(1-D(G(z)))]
+\end{equation}
+\begin{itemize}
+    \item This is standard Binary Cross-Entropy (BCE).
+    \item Goal: Maximize probability of correct classification.
+    \item Term 1: Push $D(x)$ towards 1 (classify reals as real).
+    \item Term 2: Push $D(G(z))$ towards 0 (classify fakes as fake).
+\end{itemize}
+
+\textbf{Generator Loss}
+\begin{equation}
+L_G = \mathbb{E}_z[\log(1-D(G(z)))] \quad (\text{Minimize this})
+\end{equation}
+\begin{itemize}
+    \item Goal: Make the discriminator output 0 for fake images (i.e., make $D(G(z))$ approach 0). Wait... that's not right! $G$ wants to fool $D$.
+    \item Correction: $G$ wants $D(G(z))$ to approach 1. Minimizing $\log(1-p)$ pushes $p$ towards 1.
+    \item \textbf{Problem (Saturation/Vanishing Gradients)}: When $D$ is strong, $D(G(z))$ is close to 0. The gradient of $\log(1-x)$ is very small near $x=0$. This means $G$ learns very slowly or stops learning (saturates)[1][2][3].
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+    \draw[->] (0,0) -- (4,0) node[right] {$D(G(z))$};
+    \draw[->] (0,-3) -- (0,0.5) node[above] {$L_G = \log(1-D(G(z)))$};
+    \draw[blue, thick, domain=0.01:0.99] plot (\x, {ln(1-\x)});
+    \node[red, text width=2cm, align=center] at (1,-2.5) {Flat gradient near 0 $\implies$ Slow learning for G};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% Slide 35b (New - Non-Saturating Loss Explained)
+\begin{frame}{Deconstructing: Non-Saturating GAN Loss}
+\textbf{Discriminator Loss ($L_D$)}
+\begin{itemize}
+    \item \textit{Identical} to the original GAN loss (Standard BCE).
+    \begin{equation}
+    L_D = -\mathbb{E}_x[\log D(x)] -\mathbb{E}_z[\log(1-D(G(z)))]
+    \end{equation}
+\end{itemize}
+
+\textbf{Generator Loss ($L_G$)}
+\begin{equation}
+L_G = -\mathbb{E}_z[\log D(G(z))] \quad (\text{Minimize this})
+\end{equation}
+\begin{itemize}
+    \item \textbf{Motivation}: Fix the vanishing gradient problem of the original $L_G$[2][3].
+    \item Goal: Also pushes $D(G(z))$ towards 1 (fooling the discriminator). Equivalent to maximizing $\mathbb{E}_z[\log D(G(z))]$[2].
+    \item \textbf{Advantage}: The gradient of $-\log(x)$ is large near $x=0$. When $D$ is strong and $D(G(z))$ is close to 0, $G$ still receives a strong gradient signal to improve[2].
+    \item This is the most common practical implementation for standard GANs[2].
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+    \draw[->] (0,0) -- (4,0) node[right] {$D(G(z))$};
+    \draw[->] (0,0) -- (0,4) node[above] {$L_G = -\log(D(G(z)))$};
+    \draw[blue, thick, domain=0.05:1] plot (\x, {-ln(\x)});
+    \node[red, text width=2cm, align=center] at (1,3) {Steep gradient near 0 $\implies$ Faster learning for G};
+\end{tikzpicture}
+\end{center}
+    
+\end{frame}
+
+\section{Different Types of GANs}
+
+\begin{frame}{Types of Generative Adversarial Networks}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Architectural Variants}
+\begin{itemize}
+\item \textbf{Vanilla GAN}: Original architecture using multi-layer perceptrons
+\item \textbf{DCGAN}: Adds convolutional layers for improved stability and image quality
+
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Functional Variants}
+\begin{itemize}
+\item \textbf{Conditional GAN (CGAN)}: Controls output generation using conditions like labels
+\item \textbf{CycleGAN}: Enables unpaired image translation between domains
+\item \textbf{Pix2Pix}: Supervised image-to-image translation with paired samples
+\item \textbf{VAE-GAN}: Hybrid architecture combining VAE and GAN strengths
+\end{itemize}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Deep Convolutional GAN (DCGAN)}
+\begin{itemize}
+\item \textbf{Key Innovation}: Integrates convolutional neural networks into the GAN framework
+\item \textbf{Architectural Guidelines}:
+\begin{itemize}
+\item Replaces pooling layers with strided convolutions in discriminator
+\item Uses transposed convolutions for upsampling in generator
+\item Employs batch normalization in both networks
+\item Uses LeakyReLU activation in discriminator, ReLU in generator
+\end{itemize}
+\item \textbf{Advantages}:
+\begin{itemize}
+\item Greater stability during training
+\item Supports larger image resolutions with better quality
+\item Can learn meaningful feature representations in unsupervised setting
+\end{itemize}
+\end{itemize}
+\begin{center}
+\end{center}
+\end{frame}
+\begin{frame}{Applications of DCGAN}
+
+\textbf{Image Generation}
+\begin{itemize}
+\item Generation of photorealistic images with improved detail
+\item Creation of synthetic training data for computer vision tasks
+\end{itemize}
+\textbf{Feature Learning}
+\begin{itemize}
+\item Unsupervised representation learning for downstream tasks
+\item Vector arithmetic in the latent space to manipulate image features
+\end{itemize}
+\textbf{Specialized Applications}
+\begin{itemize}
+\item Medical imaging: generating synthetic medical images
+\item Gesture recognition systems
+\item Fault detection in industrial equipment
+\end{itemize}
+
+\end{frame}
+
+
+
+\begin{frame}{Conditional GAN (CGAN)}
+\begin{itemize}
+\item \textbf{Key Innovation}: Introduces conditioning variables to control the generation process
+\item \textbf{Architecture}:
+\begin{itemize}
+\item Both generator and discriminator receive conditional information
+\item Conditioning can be class labels, text descriptions, or other data
+\item Generator: $G(z|y) \rightarrow$ Generated sample based on noise $z$ and condition $y$
+\item Discriminator: $D(x|y) \rightarrow$ Probability $x$ is real given condition $y$
+\end{itemize}
+\item \textbf{Advantages}:
+\begin{itemize}
+\item Enables controlled and targeted generation
+\item Produces more diverse and predictable outputs
+\item Allows for specific category or attribute generation
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+
+\begin{center}
+\begin{tikzpicture}
+% Random noise and condition
+\node (noise) at (-3,0) {Noise $z$};
+\node (cond1) at (-3,-1) {Condition $y$};
+text
+% Generator
+\node[draw, rounded corners, fill=blue!10] (gen) at (0,0) {Generator};
+
+% Generated image
+\node (fake) at (3,0) {Fake Image};
+
+% Condition for discriminator
+\node (cond2) at (0,-2) {Condition $y$};
+
+% Discriminator
+\node[draw, rounded corners, fill=red!10] (disc) at (3,-1.5) {Discriminator};
+
+% Output
+\node (out) at (7,-1.5) {Real/Fake};
+
+% Arrows
+\draw[->, thick] (noise) -- (gen);
+\draw[->, thick] (cond1) -- (gen);
+\draw[->, thick] (gen) -- (fake);
+\draw[->, thick] (fake) -- (disc);
+\draw[->, thick] (cond2) -- (disc);
+\draw[->, thick] (disc) -- (out);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Pix2Pix GAN}
+\begin{itemize}
+\item \textbf{Definition}: A conditional GAN designed specifically for supervised image-to-image translation tasks
+\item \textbf{Architecture}:
+\begin{itemize}
+\item \textbf{Generator}: U-Net architecture with skip connections
+\item \textbf{Discriminator}: PatchGAN that operates on image patches rather than whole image
+\item Uses paired images (input→target) for training
+\end{itemize}
+\item \textbf{Key Features}:
+\begin{itemize}
+\item Combines adversarial loss with L1 loss for better results
+\item PatchGAN discriminator focuses on structure and texture
+\item Preserves structural correspondence between input and output
+\end{itemize}
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+
+\begin{center}
+\begin{tikzpicture}
+% Input image
+\node (input) at (-4,0) {Input Image};
+text
+% Generator
+\node[draw, rounded corners, fill=blue!10] (gen) at (0,0) {Generator (U-Net)};
+
+% Generated image
+\node (fake) at (4,0) {Translated Image};
+
+% Discriminator
+\node[draw, rounded corners, fill=red!10] (disc) at (1.5,-1.5) {Discriminator (PatchGAN)};
+
+% Output
+\node (out) at (6,-1.5) {Real/Fake Patches};
+
+% Ground truth
+\node (real) at (0,-2.5) {Ground Truth Image};
+
+% Arrows
+\draw[->, thick] (input) -- (gen);
+\draw[->, thick] (gen) -- (fake);
+\draw[->, thick] (fake) -- (disc);
+\draw[->, thick] (real) -- (disc);
+\draw[->, thick] (disc) -- (out);
+\end{tikzpicture}
+\end{center}
+    
+\end{frame}
+
+
+\begin{frame}{Applications of Pix2Pix GAN}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Image Translation Tasks}
+\begin{itemize}
+\item Sketch/edges to realistic photos
+\item Grayscale to color images
+\item Aerial photos to maps (and vice versa)
+\item Semantic labels to realistic scenes
+\item Day to night image conversion
+\end{itemize}
+\textbf{Artistic Applications}
+\begin{itemize}
+\item Line drawings to rendered illustrations
+\item Style transfer with structural preservation
+\item Convert simple outlines to detailed textures
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Practical Applications}
+\begin{itemize}
+\item Architectural visualization: blueprints to renderings
+\item Medical image processing: MRI to CT scan translation
+\item Fashion design: sketches to fabric patterns
+\item Game development: generating textures from simplified inputs
+\end{itemize}
+
+\end{columns}
+\begin{center}
+Pix2Pix requires paired training data but often produces more precise results
+\end{center}
+\end{frame}
+\begin{frame}{VAE-GAN: Combining Two Powerful Architectures}
+\begin{itemize}
+\item \textbf{Definition}: A hybrid model that integrates Variational Autoencoders (VAE) and Generative Adversarial Networks (GAN)
+\item \textbf{Architecture Components}:
+\begin{itemize}
+\item \textbf{Encoder}: Maps input to latent space distribution (VAE part)
+\item \textbf{Generator/Decoder}: Reconstructs input from latent samples (shared component)
+\item \textbf{Discriminator}: Distinguishes between real and generated samples (GAN part)
+\end{itemize}
+\item \textbf{Key Features}:
+\begin{itemize}
+\item Uses learned similarity measures instead of pixel-wise error
+\item Combines VAE's stable training with GAN's high-quality outputs
+\item Provides explicit encoder for mapping data to latent space
+\item Reduces mode collapse through VAE regularization
+\end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+
+\begin{center}
+\begin{tikzpicture}
+% Input
+\node (input) at (-4,0) {Input $x$};
+text
+% Encoder
+\node[draw, rounded corners, fill=green!10] (enc) at (-2,0) {Encoder};
+
+% Latent
+\node (z) at (0,0) {Latent $z$};
+
+% Generator/Decoder
+\node[draw, rounded corners, fill=blue!10] (gen) at (4,0) {Generator/\\Decoder};
+
+% Output
+\node (output) at (8,0) {Output $\hat{x}$};
+
+% Discriminator
+\node[draw, rounded corners, fill=red!10] (disc) at (2,-2) {Discriminator};
+
+% Real data
+\node (real) at (-2,-2) {Real data $x$};
+
+% Arrows
+\draw[->, thick] (input) -- (enc);
+\draw[->, thick] (enc) -- (z);
+\draw[->, thick] (z) -- (gen);
+\draw[->, thick] (gen) -- (output);
+\draw[->, thick] (output) -- (disc);
+\draw[->, thick] (real) -- (disc);
+\end{tikzpicture}
+\end{center}
+    
+\end{frame}
+\begin{frame}{Applications of VAE-GAN}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Enhanced Image Generation}
+\begin{itemize}
+\item High-quality image synthesis with better diversity
+\item Disentangled representation learning
+\item Image completion and inpainting
+\item Style transfer with interpretable features
+\end{itemize}
+\textbf{Anomaly Detection}
+\begin{itemize}
+\item Medical imaging anomalies (tumors, diseases)
+\item Industrial defect detection
+\item Fraud detection in financial data
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Data Manipulation}
+\begin{itemize}
+\item Attribute editing (changing specific features)
+\item Structured data generation
+\item Data augmentation for limited datasets
+\item Drug discovery and molecule generation
+\end{itemize}
+\textbf{Unsupervised Learning}
+\begin{itemize}
+\item Feature extraction for downstream tasks
+\item Clustering in latent space
+\item Semi-supervised learning applications
+\end{itemize}
+\end{columns}
+\begin{center}
+VAE-GANs combine VAE's ability to encode meaningful representations with GAN's ability to generate high-quality outputs
+\end{center}
+\end{frame}
+
+
+\begin{frame}{CycleGAN: Unpaired Image-to-Image Translation}
+\begin{itemize}
+\item \textbf{Definition}: A GAN architecture for translating images between domains without requiring paired training examples
+\item \textbf{Architecture}:
+\begin{itemize}
+\item \textbf{Two Generators}: $G: X \rightarrow Y$ and $F: Y \rightarrow X$
+\item \textbf{Two Discriminators}: $D_X$ and $D_Y$ for respective domains
+\item Introduces cycle consistency loss: $F(G(x)) \approx x$ and $G(F(y)) \approx y$
+\end{itemize}
+\item \textbf{Key Features}:
+\begin{itemize}
+\item Learns bijections between domains without paired data
+\item Cycle consistency prevents mode collapse and maintains structure
+\item Works with diverse domain translations (paintings↔photos, horses↔zebras)
+\item Preserves content while changing style/domain-specific attributes
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+
+\begin{center}
+\begin{tikzpicture}
+% Domain X and Y
+\node (x) at (-4,0) {Domain X};
+\node (y) at (4,0) {Domain Y};
+text
+% Generators
+\node[draw, rounded corners, fill=blue!10] (g) at (0,1) {Generator G};
+\node[draw, rounded corners, fill=blue!10] (f) at (0,-1) {Generator F};
+
+% Discriminators
+\node[draw, rounded corners, fill=red!10] (dx) at (-2,-2) {Discriminator $D_X$};
+\node[draw, rounded corners, fill=red!10] (dy) at (2,-2) {Discriminator $D_Y$};
+
+% Cycle paths
+\draw[->, thick, blue] (-3,0) -- node[above] {$x$} (-1,1) -- (g);
+\draw[->, thick, blue] (g) -- (1,1) -- node[above] {$G(x)$} (3,0);
+\draw[->, thick, red] (3,0) -- node[below] {$y$} (1,-1) -- (f);
+\draw[->, thick, red] (f) -- (-1,-1) -- node[below] {$F(y)$} (-3,0);
+
+% Cycle consistency
+\draw[->, thick, dashed, blue] (1,1) -- (1,-1);
+\draw[->, thick, dashed, red] (-1,-1) -- (-1,1);
+
+% Discriminator paths
+\draw[->, thick] (-3,0) -- (dx);
+\draw[->, thick] (-1,-1) -- (dx);
+\draw[->, thick] (3,0) -- (dy);
+\draw[->, thick] (1,1) -- (dy);
+
+% Cycle consistency label
+\node[text width=3cm] at (0,-3) {Cycle Consistency:\\$F(G(x)) \approx x$\\$G(F(y)) \approx y$};
+\end{tikzpicture}
+\end{center}
+    
+\end{frame}
+
+
+\begin{frame}{Applications of CycleGAN}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Image Translation Applications}
+\begin{itemize}
+\item Style transfer (photo↔painting, e.g., Monet, Van Gogh)
+\item Season transfer (summer↔winter)
+\item Object transfiguration (horse↔zebra, apple↔orange)
+\item Photo enhancement (smartphone photos→DSLR quality)
+\end{itemize}
+\textbf{Content Creation}
+\begin{itemize}
+\item Artistic stylization without paired examples
+\item Virtual makeup and appearance modification
+\item Sketch and outline colorization
+\item Facial attribute manipulation
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Domain Adaptation}
+\begin{itemize}
+\item Synthetic-to-real image translation for training data
+\item Medical image modality translation (MRI→CT)
+\item Adapting simulators to real-world conditions
+\item Cross-domain learning for computer vision tasks
+\end{itemize}
+\textbf{Video and Motion}
+\begin{itemize}
+\item Video-to-video translation
+\item Motion transfer between domains
+\item Weather and lighting condition changes
+\end{itemize}
+\end{columns}
+\begin{center}
+CycleGAN's ability to work without paired data enables many applications where gathering paired examples would be difficult or impossible
+\end{center}
+\end{frame}
+
+
+
+
+
+\end{document}
