@@ -272,7 +272,7 @@ Essentially, for one person or side to win or gain something, another person or 
 
 \begin{frame}
 
-Adversarial loss is like a game between two AI models: one that creates something (like fake images) and another that tries to spot if it's fake. The "loss" is the score that tells each model how well or how badly it's doing in this game of trying to fool or detect. They both try to improve by minimizing their own loss, pushing the creator to make better fakes and the detector to become a better
+Adversarial loss is like a game between two AI models: one that creates something (like fake images) and another that tries to spot if it's fake. The "loss" is the score that tells each model how well or how badly it's doing in this game of trying to fool or detect. They both try to improve by minimizing their own loss, pushing the creator to make better fakes and the detector to become a better detector.
     
 \end{frame}
 
@@ -1078,8 +1078,7 @@ L_D = -\mathbb{E}_x[\log D(x)] -\mathbb{E}_z[\log(1-D(G(z)))]
 L_G = \mathbb{E}_z[\log(1-D(G(z)))] \quad (\text{Minimize this})
 \end{equation}
 \begin{itemize}
-    \item Goal: Make the discriminator output 0 for fake images (i.e., make $D(G(z))$ approach 0). Wait... that's not right! $G$ wants to fool $D$.
-    \item Correction: $G$ wants $D(G(z))$ to approach 1. Minimizing $\log(1-p)$ pushes $p$ towards 1.
+    \item Goal: Fool the discriminator by making it classify fake images as real (i.e., make $D(G(z))$ approach 1).
     \item \textbf{Problem (Saturation/Vanishing Gradients)}: When $D$ is strong, $D(G(z))$ is close to 0. The gradient of $\log(1-x)$ is very small near $x=0$. This means $G$ learns very slowly or stops learning (saturates)[1][2][3].
 \end{itemize}
 \begin{center}

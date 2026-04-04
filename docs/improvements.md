@@ -16,8 +16,8 @@ Based on a review of `main.tex` and `docs/summary.md`, here are suggestions for 
 - **Code Snippets**: While the training algorithm is presented in pseudo-code, adding a minimal working example in PyTorch or TensorFlow for a simple GAN training loop would help students bridge the gap between theory and practice.
 
 ## 4. Checklist
-- [ ] Fix abrupt sentence ending in `main.tex` (around line 277)
-- [ ] Clean up self-correction in `main.tex` (around lines 1081-1082)
+- [x] Fix abrupt sentence ending in `main.tex` (around line 277)
+- [x] Clean up self-correction in `main.tex` (around lines 1081-1082)
 - [ ] Add slide on GAN Evaluation Metrics (IS, FID)
 - [ ] Add slide on Advanced GAN Architectures (StyleGAN, BigGAN)
 - [ ] Add slide on Wasserstein GAN (WGAN)
