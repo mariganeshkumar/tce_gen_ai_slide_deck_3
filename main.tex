@@ -841,24 +841,39 @@ Adversarial loss is like a game between two AI models: one that creates somethin
 
 
 
-\begin{frame}{GAN Training Algorithm} % todo, break into two slides
-\begin{algorithm}[H]
-\caption{Standard GAN Training Procedure}
-\begin{algorithmic}[1]
-\FOR{number of training iterations}
-    \STATE Sample minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$ \newline
-    
-    \STATE Sample minibatch of $m$ examples $\{x^{(1)}, \ldots, x^{(m)}\}$ from data distribution $p_{\text{data}}(x)$ \newline
-    \STATE Update the discriminator by gradient ascent:  \newline
-    \STATE $\nabla_{\theta_d} \frac{1}{m}\sum_{i=1}^{m} \left[ \log D(x^{(i)}) + \log(1-D(G(z^{(i)}))) \right]$  \newline
-    \STATE Sample another minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$  \newline
-    \STATE Update the generator by gradient descent:  \newline
-    \STATE $\nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} \log(1-D(G(z^{(i)})))$ \textit{// Original formulation}  \newline
-    \STATE \textbf{or} $\nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} -\log(D(G(z^{(i)})))$ \textit{// Non-saturating loss  \newline }
-\ENDFOR
-\end{algorithmic}
-\end{algorithm}
+\begin{frame}{GAN Training Algorithm: Step 1 (Discriminator)}
+\begin{itemize}
+    \item \textbf{Iterate} for number of training iterations:
+    \begin{enumerate}
+        \item \textbf{Sample} a minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$.
+        \item \textbf{Sample} a minibatch of $m$ real examples $\{x^{(1)}, \ldots, x^{(m)}\}$ from data distribution $p_{\text{data}}(x)$.
+        \item \textbf{Update the Discriminator} by ascending its stochastic gradient:
+        \[
+        \nabla_{\theta_d} \frac{1}{m}\sum_{i=1}^{m} \left[ \log D(x^{(i)}) + \log(1-D(G(z^{(i)}))) \right]
+        \]
+    \end{enumerate}
+\end{itemize}
+\end{frame}
 
+\begin{frame}{GAN Training Algorithm: Step 2 (Generator)}
+\begin{itemize}
+    \item \textbf{Continuing the iteration}:
+    \begin{enumerate}
+        \setcounter{enumi}{3}
+        \item \textbf{Sample} another minibatch of $m$ noise samples $\{z^{(1)}, \ldots, z^{(m)}\}$ from $p_z(z)$.
+        \item \textbf{Update the Generator} by descending its stochastic gradient:
+        \begin{itemize}
+            \item \textbf{Original formulation}:
+            \[
+            \nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} \log(1-D(G(z^{(i)})))
+            \]
+            \item \textbf{Non-saturating loss}:
+            \[
+            \nabla_{\theta_g} \frac{1}{m}\sum_{i=1}^{m} -\log(D(G(z^{(i)})))
+            \]
+        \end{itemize}
+    \end{enumerate}
+\end{itemize}
 \end{frame}
 
 \begin{frame}{GAN Training as a Two-Player Game}
