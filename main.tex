@@ -818,6 +818,10 @@ Adversarial loss is like a game between two AI models: one that creates somethin
 \min_G V(D,G) = \mathbb{E}_{z \sim p_z(z)}[\log(1 - D(G(z)))]
 \end{equation}
 
+\end{frame}
+
+\begin{frame}
+
 \begin{itemize}
     \item In practice, to avoid vanishing gradients early in training, we often use:
 \end{itemize}
@@ -837,7 +841,7 @@ Adversarial loss is like a game between two AI models: one that creates somethin
 
 
 
-\begin{frame}{GAN Training Algorithm}
+\begin{frame}{GAN Training Algorithm} #todo, break into two slides
 \begin{algorithm}[H]
 \caption{Standard GAN Training Procedure}
 \begin{algorithmic}[1]
@@ -1525,5 +1529,15 @@ CycleGAN's ability to work without paired data enables many applications where g
 
 
 
+
+\begin{frame}{Hands-On Session: GAN}
+\centering
+\textbf{Generative Adversarial Network (GAN)}
+
+\begin{itemize}
+    \item \small Click here to open the notebook: \href{run:hands_on/GAN_Hands_ON.ipynb}{hands\_on/GAN\_Hands\_ON.ipynb}
+    \item \footnotesize Public Repository: \url{https://github.com/mariganeshkumar/tce_gen_ai_slide_deck_3/blob/main/hands_on/GAN_Hands_ON.ipynb}
+\end{itemize}
+\end{frame}
 
 \end{document}
